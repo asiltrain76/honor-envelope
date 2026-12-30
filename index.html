@@ -118,7 +118,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .sw button{padding:6px 2px;border-radius:12px;border:2px solid transparent;font-size:14px;font-weight:700}
 .sw button.on{border-color:var(--pri)}.sw i{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto 4px}
-.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .cs button{border:2.5px solid var(--soft);border-radius:14px;padding:7px;font-weight:700;font-size:15px}.cs button.on{border-color:var(--pri)}
 .cs canvas,.cs span.e{display:grid;place-items:center;width:100%;aspect-ratio:1754/1240;border-radius:8px;margin-bottom:4px;background:var(--bg);color:var(--mut)}
 .chk{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--soft);border-radius:12px;margin-bottom:10px;font-weight:700;font-size:15px;cursor:pointer}
@@ -146,11 +146,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div><div class="toast" id="toast" role="status"></div>
-<script type="application/json" id="data"></script>
 <script>
 'use strict';
-/* نسخة الصفحة الأصلية قبل أي تغيير: منها يُصنع ملف المعلم */
-const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const KEY='zarf-v1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -172,10 +169,10 @@ function clean(o){const b=blank(),r={};for(const k in b){let v=o&&o[k];const d=b
   if(d===null)r[k]=typeof v==='string'?v.slice(0,900):null;
   else if(typeof v!==typeof d)r[k]=d;else r[k]=typeof v==='string'&&!['logo','own'].includes(k)?v.slice(0,k==='names'?30000:200):v}
  const one=(k,l)=>{if(!l.includes(r[k]))r[k]=b[k]};
- one('g',['girls','boys']);one('to',['moms','parents','students']);one('sort',['as','abc']);one('tone',['warm','formal','short']);one('theme',Object.keys(TH));one('seal',['star','letter','logo']);one('cert',['royal','flora','modern','own']);
- for(const k of['logo','own'])if(!/^data:image\/(png|jpeg|webp);base64,[\w+/=]*$/.test(r[k]))r[k]='';
+ one('g',['girls','boys']);one('to',['moms','parents','students']);one('sort',['as','abc']);one('tone',['warm','formal','short']);one('theme',Object.keys(TH));one('seal',['star','letter']);one('cert',['royal','flora','modern']);
+ r.logo=r.own='';
  if(!/^#[0-9a-f]{6}$/i.test(r.oc))r.oc=b.oc;for(const k of['ox','oy','os'])r[k]=Math.min(200,Math.max(0,+r[k]||0));
- if(r.cert==='own'&&!r.own&&MODE==='view')r.cert='royal';return r}
+ return r}
 
 /* ---------- النصوص الجاهزة ---------- */
 let MODE='make',D;
@@ -300,43 +297,39 @@ let step=0;
 function maker(){document.title='ظرف التفوق | معلم تقني';$('#app').innerHTML=`<div class="maker"><section class="panel"><header class="hd"><h2>ظرف التفوق</h2><p>خمس خطوات ويصير عندك ظرف تهنئة بشهادة لكل اسم</p><p>فكرة المعلمة <a href="https://x.com/misshuda11" target="_blank" rel="noopener" style="color:inherit;font-weight:700"><bdi dir="ltr">@misshuda11</bdi></a></p><p>برمجة معلم تقني <a href="https://x.com/asiltrain76" target="_blank" rel="noopener" style="color:inherit;font-weight:700"><bdi dir="ltr">@asiltrain76</bdi></a></p><nav class="steps">${STEPS.map((s,i)=>`<button data-st="${i}">${s[0]}</button>`).join('')}</nav></header><div class="body">
 <div class="step"><h3>لمن هذا التكريم؟</h3><p class="hint">من اختياراتك تنكتب النصوص وحدها، وتقدر تعدلها بعدين.</p><h4>المكرّمون</h4>${seg('g',[['girls','طالبات'],['boys','طلاب']])}<h4>من يفتح الظرف؟</h4>${seg('to',[['moms','الأمهات'],['parents','أولياء الأمور'],['students','الطالب نفسه']])}
 <div class="two">${inp('school','اسم المدرسة','مثال: متوسطة الأمل')}${inp('cls','الصف','مثال: الثالث المتوسط')}${inp('subj','المادة (بدون كلمة مادة)','مثال: المهارات الرقمية')}${inp('term','الفترة','مثال: الفصل الدراسي الأول')}${inp('tn','اسم المعلم أو المعلمة','يظهر في البطاقة والشهادة')}${inp('tt','المسمى','مثال: معلمة المهارات الرقمية')}</div>
-<h4>شعار المدرسة (اختياري)</h4><div class="up" id="up-logo"></div></div>
+</div>
 <div class="step"><h3>أسماء المتفوقين</h3><p class="hint">الصق الأسماء من إكسل أو نور، كل اسم في سطر. ولو تبي تكتب الفصل مع الاسم افصل بينهم بعلامة | مثل: نورة محمد | ٣/١</p><label class="f">الأسماء<textarea id="f-names" data-k="names" rows="11" placeholder="نورة محمد&#10;سارة أحمد | ٣/١"></textarea></label><div class="msg" id="nmsg"></div><h4>ترتيب اللوحة</h4>${seg('sort',[['as','حسب كتابتي'],['abc','أبجدي']])}${chk('num','رقم بجانب كل اسم','أوقفه إذا ما تبي الترتيب ينفهم أنه الأول والثاني')}${chk('hide','إخفاء القائمة والاكتفاء بالبحث','كل أسرة تكتب اسم الطالب كاملاً وتشوف شهادته فقط، بدون عرض بقية الأسماء')}</div>
 <div class="step"><h3>نصوص الظرف والشهادة</h3><p class="hint">اختر أسلوباً جاهزاً، أو عدّل أي نص بيدك.</p>${seg('tone',[['warm','دافئ'],['formal','رسمي'],['short','مختصر']])}${area('env','على وجه الظرف',1)}${area('head','عنوان البطاقة',1)}${area('body','نص البطاقة',4)}${area('ct','عنوان الشهادة',1)}${area('cb','نص الشهادة',3)}<button class="txt" id="reset-t">رجّع النصوص الجاهزة</button></div>
-<div class="step"><h3>الشكل</h3><h4>اللون</h4><div class="sw" data-seg="theme">${Object.entries(TH).map(([k,t])=>`<button data-val="${k}"><i style="background:linear-gradient(135deg,${t[1]} 50%,${t[5]} 50%)"></i>${t[0]}</button>`).join('')}</div><h4>ختم الظرف</h4>${seg('seal',[['star','نجمة'],['letter','أول حرف من الاسم'],['logo','شعار المدرسة']])}<h4>تصميم الشهادة</h4><div class="cs" data-seg="cert">${[['royal','ملكي'],['flora','زهور'],['modern','حديث']].map(([k,t])=>`<button data-val="${k}"><canvas data-c="${k}"></canvas>${t}</button>`).join('')}<button data-val="own"><span class="e">${ic('img')}</span>شهادتي الجاهزة</button></div>
-<div id="ownbox" style="margin-top:16px"><p class="hint">ارفع صورة شهادتك بدون اسم، ثم حرّك مكان الاسم عليها.</p><div class="up" id="up-own"></div><div class="two">${[['oy','ارتفاع الاسم',5,98],['ox','يمين ويسار',5,95],['os','حجم الاسم',30,180]].map(([k,l,a,b])=>`<label class="f">${l}<input type="range" id="f-${k}" data-k="${k}" min="${a}" max="${b}" style="width:100%"></label>`).join('')}<label class="f">لون الاسم<br><input type="color" id="f-oc" data-k="oc" style="width:70px;height:40px"></label></div></div>
+<div class="step"><h3>الشكل</h3><h4>اللون</h4><div class="sw" data-seg="theme">${Object.entries(TH).map(([k,t])=>`<button data-val="${k}"><i style="background:linear-gradient(135deg,${t[1]} 50%,${t[5]} 50%)"></i>${t[0]}</button>`).join('')}</div><h4>ختم الظرف</h4>${seg('seal',[['star','نجمة'],['letter','أول حرف من الاسم']])}<h4>تصميم الشهادة</h4><div class="cs" data-seg="cert">${[['royal','ملكي'],['flora','زهور'],['modern','حديث']].map(([k,t])=>`<button data-val="${k}"><canvas data-c="${k}"></canvas>${t}</button>`).join('')}</div>
 <h4>الصوت</h4>${chk('snd','صوت فتح الظرف','صوت ورق ونغمة قصيرة، من غير ملفات')}</div>
 <div class="step"><h3>جاهز للنشر</h3><div id="ready"></div><div class="msg warn">الأسماء تظهر لكل من يصله الرابط، فأرسله لقروب أولياء الأمور فقط، والأفضل أخذ موافقة المدرسة.</div>
 <div class="out"><b>رابط يفتح مباشرة</b><p id="lk-t"></p><button class="go" id="b-link">${ic('link')}نسخ الرابط</button></div>
-<div class="out"><b>ملف صفحة مستقل</b><p>صفحة كاملة فيها الشعار وشهادتك الجاهزة، بدون المعالج. ارفعها على موقعك أو GitHub وأرسل رابطها.</p><button class="go" id="b-file">${ic('down')}تحميل الصفحة</button></div><button class="txt" id="wipe">ابدأ ظرفاً جديداً</button></div>
+<button class="txt" id="wipe">ابدأ ظرفاً جديداً</button></div>
 </div><footer class="nav"><button class="ghost" id="prev">السابق</button><button class="ghost" id="m-open">${ic('eye')}معاينة</button><button class="go" id="next">التالي</button></footer></section>
 <section class="show"><div class="wrap"><div class="tabs"><button data-v="env">الظرف</button><button data-v="card">البطاقة</button><button data-v="board">اللوحة</button><button data-v="cert">الشهادة</button><button class="ex" id="ex">ملء الشاشة</button></div><div class="frame"><div class="scr"></div></div></div></section></div>`;
  fr=$('.frame');wire();sync();setStep(0);
  const A=$('#app');
  A.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;if(k in T)v=v===T[k]()?null:v;D[k]=v;change(k)});
- A.addEventListener('click',e=>{const s=e.target.closest('[data-val]');if(s){const k=s.parentNode.dataset.seg;if(k==='tone')for(const x of['head','body'])D[x]=null;D[k]=s.dataset.val;if(k==='g'&&D.theme===(D.g==='boys'?'lav':'navy'))D.theme=D.g==='boys'?'navy':'lav';if(k==='g'&&D.g==='boys'&&D.to==='moms')D.to='parents';sync();change(k);if(k==='cert'&&(D.cert!=='own'||D.own))openCert(0);if(k==='seal'&&D.seal==='logo'&&!D.logo)toast('ارفع الشعار من خطوة المناسبة');return}
+ A.addEventListener('click',e=>{const s=e.target.closest('[data-val]');if(s){const k=s.parentNode.dataset.seg;if(k==='tone')for(const x of['head','body'])D[x]=null;D[k]=s.dataset.val;if(k==='g'&&D.theme===(D.g==='boys'?'lav':'navy'))D.theme=D.g==='boys'?'navy':'lav';if(k==='g'&&D.g==='boys'&&D.to==='moms')D.to='parents';sync();change(k);if(k==='cert')openCert(0);return}
   const t=e.target.closest('[data-st]');if(t)setStep(+t.dataset.st);const v=e.target.closest('[data-v]')?.dataset.v;if(v)v==='cert'?openCert(0):goTo(v)});
  $('#prev').onclick=()=>setStep(step-1);$('#next').onclick=()=>setStep(step+1);
  $('#ex').onclick=$('#m-open').onclick=()=>{const f=$('.maker').classList.toggle('full');$('#ex').textContent=f?'رجوع للمعالج':'ملء الشاشة'};
  $('#reset-t').onclick=()=>{for(const k in T)D[k]=null;sync();change()};
  let sure=0;$('#wipe').onclick=e=>{if(!sure){sure=1;e.target.textContent='اضغط مرة ثانية لمسح كل البيانات';setTimeout(()=>{sure=0;e.target.textContent='ابدأ ظرفاً جديداً'},4000);return}D=blank();keep();sync();change();setStep(0);sure=0;e.target.textContent='ابدأ ظرفاً جديداً'};
- $('#b-link').onclick=async()=>{const u=location.href.split('#')[0]+'#'+await pack();try{await navigator.clipboard.writeText(u)}catch{const a=document.createElement('textarea');a.value=u;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('تم نسخ الرابط، ألصقه في القروب')};
- $('#b-file').onclick=()=>{const j=JSON.stringify(D).replace(/</g,'\\u003c');save(new Blob([SRC.replace(/(<script type="application\/json" id="data">)/,(_,a)=>a+j)],{type:'text/html'}),'zarf-altafawuq.html');toast('نزلت الصفحة باسم zarf-altafawuq.html')}}
-let kt;const keep=()=>{clearTimeout(kt);kt=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{toast('الصور كبيرة، ما انحفظت للمرة الجاية')}},300)};
+ $('#b-link').onclick=async()=>{const u=location.href.split('#')[0]+'#'+await pack();try{await navigator.clipboard.writeText(u)}catch{const a=document.createElement('textarea');a.value=u;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('تم نسخ الرابط، ألصقه في القروب')};}
+let kt;const keep=()=>{clearTimeout(kt);kt=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}},300)};
 function setStep(n){step=Math.max(0,Math.min(4,n));$$('.step').forEach((e,i)=>e.classList.toggle('on',i===step));$$('[data-st]').forEach((e,i)=>{e.classList.toggle('on',i===step);e.setAttribute('aria-current',i===step?'step':'false')});$('#prev').style.visibility=step?'':'hidden';$('#next').style.visibility=step<4?'':'hidden';$('.body').scrollTop=0;if(!V.busy)goTo(STEPS[step][1]);if(step===3)thumbs()}
-function sync(){$$('[data-k]').forEach(e=>{const k=e.dataset.k,v=k in T?tx(k):D[k];if(e.type==='checkbox')e.checked=v;else if(e.value!==String(v))e.value=v});$$('[data-seg]').forEach(s=>$$('[data-val]',s).forEach(b=>{const o=b.dataset.val===D[s.dataset.seg];b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}));$('[data-val=students]').textContent=F()?'الطالبة نفسها':'الطالب نفسه';ups();stat()}
-function ups(){for(const[k,l,mx]of[['logo','رفع الشعار',400],['own','رفع صورة الشهادة',1754]]){const b=$('#up-'+k);b.innerHTML=(D[k]?`<img src="${D[k]}" alt="">`:'')+`<label class="ghost">${ic('img')}${D[k]?'تغيير':l}<input type="file" accept="image/*"></label>`+(D[k]?'<button class="txt">حذف</button>':'');$('input',b).onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const i=await load(u),s=Math.min(1,mx/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=i.naturalWidth*s;c.height=i.naturalHeight*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);D[k]=c.toDataURL(k==='logo'?'image/png':'image/jpeg',.88);if(k==='logo')D.seal='logo';sync();change(k);if(k==='own')openCert(0)}catch{toast('ما قدرنا نفتح الصورة، جرّب PNG أو JPG')}URL.revokeObjectURL(u);delete imgs[u]};if(D[k])$('.txt',b).onclick=()=>{D[k]='';if(k==='logo'&&D.seal==='logo')D.seal='star';if(k==='own')D.cert='royal';sync();change(k)}}$('#ownbox').classList.toggle('hide',D.cert!=='own')}
+function sync(){$$('[data-k]').forEach(e=>{const k=e.dataset.k,v=k in T?tx(k):D[k];if(e.type==='checkbox')e.checked=v;else if(e.value!==String(v))e.value=v});$$('[data-seg]').forEach(s=>$$('[data-val]',s).forEach(b=>{const o=b.dataset.val===D[s.dataset.seg];b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}));$('[data-val=students]').textContent=F()?'الطالبة نفسها':'الطالب نفسه';stat()}
 function stat(){const L=parse(D.names),s={},d=[];for(const x of L){const n=norm(x.n);if(s[n])d.push(x.n);s[n]=1}const m=$('#nmsg');m.className='msg'+(d.length?' warn':'');m.textContent=!L.length?'الأسماء الظاهرة في المعاينة تجريبية لين تكتب أسماءك.':d.length?`العدد ${num(L.length)}، وفيه اسم مكرر: ${d.slice(0,3).join('، ')}`:`العدد ${num(L.length)}، وكل اسم له شهادة.`;
- const web=/^https?:$/.test(location.protocol)&&self===top;$('#ready').innerHTML=L.length?`<p class="hint">${cntTxt(L.length)}. جرّب الظرف من المعاينة قبل ما ترسله.</p>`:'<div class="msg warn">ما كتبت أي اسم للحين، ارجع لخطوة الأسماء.</div>';$('#b-link').disabled=!L.length||!web;$('#b-file').disabled=!L.length;
- $('#lk-t').textContent=web?'البيانات محفوظة داخل الرابط نفسه، وما تنرفع لأي مكان.'+(D.logo||D.cert==='own'?' الرابط ما يشيل الصور: بيطلع بختم النجمة وتصميم شهادة جاهز. لو تبي الشعار أو شهادتك استخدم الملف.':''):'يشتغل هذا الزر إذا كانت الصفحة مرفوعة على موقع. الحين أنت فاتحها كملف، فاستخدم الخيار الثاني.'}
-function change(k){if(['g','to','subj','term','tone'].includes(k))sync();else stat();keep();const c=V.i>=0||['ox','oy','os','oc'].includes(k)&&D.own||['ct','cb'].includes(k);paint();if(k==='head'||k==='body'){if(V.s!=='card'||V.i>=0)goTo('card')}else if(k==='env'){if(V.s!=='env'||V.i>=0)goTo('env')}else if(c)openCert(Math.max(0,V.i));if(step===3&&['theme','logo'].includes(k))thumbs()}
+ const web=/^https?:$/.test(location.protocol)&&self===top;$('#ready').innerHTML=L.length?`<p class="hint">${cntTxt(L.length)}. جرّب الظرف من المعاينة قبل ما ترسله.</p>`:'<div class="msg warn">ما كتبت أي اسم للحين، ارجع لخطوة الأسماء.</div>';$('#b-link').disabled=!L.length||!web;
+ $('#lk-t').textContent=web?'البيانات محفوظة داخل الرابط نفسه، وما تنرفع لأي مكان.':'يشتغل هذا الزر إذا فتحت الصفحة من رابطها على الإنترنت، مو من ملف على جهازك.'}
+function change(k){if(['g','to','subj','term','tone'].includes(k))sync();else stat();keep();const c=V.i>=0||['ct','cb'].includes(k);paint();if(k==='head'||k==='body'){if(V.s!=='card'||V.i>=0)goTo('card')}else if(k==='env'){if(V.s!=='env'||V.i>=0)goTo('env')}else if(c)openCert(Math.max(0,V.i));if(step===3&&['theme','logo'].includes(k))thumbs()}
 async function thumbs(){for(const c of $$('canvas[data-c]'))await cert(c,list()[0],c.dataset.c).catch(()=>{})}
 
 /* ---------- البداية ---------- */
 function viewer(o){MODE='view';D=clean(o);document.body.className='viewer';$('#app').innerHTML='<div class="frame"><div class="scr"></div></div>';fr=$('.frame');wire();goTo('env')}
-(async()=>{const raw=$('#data').textContent.trim(),h=location.hash.slice(1);
+(async()=>{const h=location.hash.slice(1);
  if(/^[zp]=/.test(h)){MODE='view';try{viewer(await unpack(h))}catch{$('#app').innerHTML='<p style="padding:60px 20px;text-align:center;font-size:19px">الرابط ناقص أو المتصفح قديم. انسخ الرابط كاملاً وافتحه في Chrome أو Safari محدّث.</p>'}}
- else if(raw)viewer(JSON.parse(raw));
  else{let s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}D=clean(s);maker()}
  addEventListener('hashchange',()=>{if(/^#[zp]=/.test(location.hash))location.reload()})})();
 </script></body></html>
